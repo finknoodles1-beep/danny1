@@ -1,22 +1,140 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Danny1 is coming soon.">
-  <title>Danny1 — Coming soon</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 2rem; background: #242c25; color: #fff5db; }
-    main { width: min(100%, 46rem); padding: clamp(2rem, 8vw, 6rem) 1rem; text-align: center; border: 6px double #d5a768; }
-    h1 { margin: 0; font: normal clamp(2.5rem, 9vw, 6rem)/1 Georgia, serif; letter-spacing: -.06em; }
-    p { margin: 1.25rem 0 0; color: #e0bf89; font: 1rem/1.5 system-ui, sans-serif; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore the projects at danny1.com.">
+<title>danny1.com</title>
+<style>
+:root{color-scheme:dark;font-family:ui-monospace,monospace;background:#153e2e;color:#fff3cd}
+*{box-sizing:border-box}body{margin:0;min-height:100svh}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+main{position:relative;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:clamp(2rem,8vh,6rem) 1rem max(2.2rem,8vh)}
+h1{margin:0;font-family:Georgia,serif;font-size:clamp(2.65rem,9vw,8rem);line-height:1;color:#fff4c7;letter-spacing:-.06em;text-align:center;text-shadow:0 3px #9b592f,0 6px #573424,3px 9px #243934;-webkit-text-stroke:1px #573424}
+nav{grid-row:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(.65rem,2vw,1.4rem);width:min(100%,49rem)}
+.tile{appearance:none;color:#fff1c6;background:#203a2b;border:2px solid #dcbb72;outline:2px solid #142b21;box-shadow:inset 0 -5px #13291e,0 6px #142b21;min-height:7.75rem;padding:1rem .3rem;display:grid;place-items:center;align-content:center;gap:.65rem;font:700 clamp(.8rem,2vw,1rem)/1.25 ui-monospace,monospace;text-decoration:none;text-align:center;cursor:pointer}
+.tile:hover,.tile:focus-visible{background:#36563c;transform:translateY(-3px);outline:3px solid #fff4c7}.tile svg{width:2.65rem;height:2.65rem;shape-rendering:crispEdges}
+dialog{width:min(90vw,32rem);background:#203a2b;color:#fff1c6;border:3px solid #dcbb72;box-shadow:0 8px #142b21;padding:1.5rem}dialog::backdrop{background:#122a21b8}dialog h2{margin:0 0 1rem}dialog p{line-height:1.6}dialog button{padding:.65rem 1rem;background:#fff1c6;color:#203a2b;border:0;font:inherit;cursor:pointer}
+@media(max-width:580px){nav{grid-template-columns:repeat(2,minmax(0,1fr));max-width:24rem}.tile{min-height:5.25rem;padding:.55rem;gap:.3rem}.tile svg{width:1.9rem;height:1.9rem}}
+@media(prefers-reduced-motion:reduce){.tile:hover,.tile:focus-visible{transform:none}}
+</style>
 </head>
 <body>
-  <main>
-    <h1>Danny1</h1>
-    <p>Coming soon</p>
-  </main>
+<canvas id="landscape" aria-hidden="true"></canvas>
+<main>
+<h1>danny1.com</h1>
+<nav aria-label="Projects">
+<a class="tile" href="https://baygrub.club/"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#f4be66" d="M2 6h12v2H2zm1 6h10v2H3zM4 3h8v1h2v2H2V4h2z"/><path fill="#76ba61" d="M1 8h14v2H1z"/><path fill="#9e4a30" d="M2 10h12v2H2z"/><path fill="#fff0b9" d="M5 4h1v1H5zm5 0h1v1h-1z"/></svg>BayGrub</a>
+<button class="tile" data-project="house"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#f2bf6c" d="M3 7h10v8H3z"/><path fill="#e57c67" d="M7 1h2v1h2v2h2v2h2v2H1V6h2V4h2V2h2z"/><path fill="#294b46" d="M6 10h4v5H6zm-2-1h1v2H4zm7 0h1v2h-1z"/></svg>Chat House</button>
+<button class="tile" data-project="krillion"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#72c8bf" d="M3 2h10v1h2v8h-3v2H9v2H7v-4H1V3h2z"/><path fill="#234847" d="M4 6h2v2H4zm3 0h2v2H7zm3 0h2v2h-2z"/></svg>ChatKrillion</button>
+<a class="tile" href="./rugs.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#f6d597" d="M1 4h14v8H1zM0 4h1v1H0zm0 3h1v1H0zm0 4h1v1H0zm15-7h1v1h-1zm0 3h1v1h-1zm0 4h1v1h-1z"/><path fill="#b85d54" d="M2 5h12v6H2z"/><path fill="#f6d597" d="M7 6h2v1h2v2H9v1H7V9H5V7h2z"/></svg>Rug Shop</a>
+<a class="tile" href="./music.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#e6a5cc" d="M6 2h8v9h-2V5H8v8H6v1H2v-4h4zm3 8h3v3H9z"/></svg>Music</a>
+</nav>
+</main>
+<dialog id="project"><h2 id="project-title"></h2><p>Project link coming soon.</p><form method="dialog"><button>Close</button></form></dialog>
+<script>
+const dialog = document.querySelector('#project');
+const projectNames = {house:'Chat House',krillion:'ChatKrillion'};
+document.querySelectorAll('[data-project]').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelector('#project-title').textContent = projectNames[button.dataset.project];
+    dialog.showModal();
+  });
+});
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let width;
+const height = 240;
+function resize() {
+  width = Math.max(140, Math.round(height * innerWidth / innerHeight));
+  canvas.width = width;
+  canvas.height = height;
+}
+const rect = (color,x,y,w,h) => {ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h);};
+function polygon(color, points) {
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  points.forEach(([x,y], i) => i ? ctx.lineTo(Math.round(x),Math.round(y)) : ctx.moveTo(Math.round(x),Math.round(y)));
+  ctx.fill();
+}
+const noise = n => ((Math.sin(n * 78.233) * 43758.5453) % 1 + 1) % 1;
+const banks = [[.65,.65],[.57,.74],[.52,.72],[.43,.62],[.35,.55],[.36,.57],[.47,.7],[.55,.83],[.54,.9],[.45,.94]];
+function banksAt(y) {
+  const row = Math.min((y - 111) / 9, banks.length - 1.001);
+  const index = Math.floor(row);
+  const mix = row - index;
+  return banks[index].map((x,i) => (x + (banks[index+1][i] - x) * mix) * width);
+}
+function hill(x) {return 174 - 30 * Math.cos((x / width - .35) * Math.PI * 1.7) + 3 * Math.cos(x / width * 14);}
+function cloud(x,y,scale) {
+  for (const [dx,dy,w,h] of [[0,7,44,6],[5,4,34,6],[12,1,18,6],[19,0,8,5],[34,6,12,5]]) rect('#cfebe1',x+dx*scale,y+dy*scale,w*scale,h*scale);
+  rect('#f3f4d5',x+5*scale,y+6*scale,31*scale,4*scale);
+  rect('#f3f4d5',x+13*scale,y+3*scale,16*scale,5*scale);
+}
+function tree(x,y,s) {
+  rect('#294b35',x-1*s,y-10*s,3*s,10*s);
+  for(let layer=0;layer<3;layer++){
+    const top=y-(24-layer*5)*s;
+    polygon(layer===2?'#285842':'#3d7050',[[x,top],[x+7*s,top+9*s],[x-7*s,top+9*s]]);
+    rect('#55875b',x-s,top+4*s,3*s,s);
+  }
+}
+function paint(time) {
+  const sky=ctx.createLinearGradient(0,0,0,129);
+  sky.addColorStop(0,'#477f9c');sky.addColorStop(1,'#d7e6ad');
+  rect(sky,0,0,width,height);
+  const sun=width*.79;
+  for(let y=-14;y<=14;y++){const r=Math.round(Math.sqrt(210-y*y));rect('#f9dda0',sun-r,48+y,2*r+1,1);}
+  for(let i=0;i<6;i++){
+    const scale=i%2+1;
+    const x=(i*(width+120)/6+time*(i%2?.002:.0014))%(width+120)-100;
+    cloud(x,25+noise(i+7)*65,scale);
+  }
+  for(let layer=0;layer<3;layer++){
+    const points=Array.from({length:27},(_,i)=>[i*width/26,88+layer*12+noise(i+layer*27)*17+Math.sin(i*.65+layer)*12]);
+    polygon(['#7caa98','#638e79','#487460'][layer],[...points,[width,height],[0,height]]);
+  }
+  for(let y=111;y<height;y++){
+    const [left,right]=banksAt(y);
+    rect('#a7bd77',left-3,y,right-left+6,1);
+    rect(y%13<3?'#6caaa5':'#579b9c',left,y,right-left,1);
+  }
+  for(let i=0;i<80;i++){
+    const y=113+(noise(i+200)*121+time*.014)%121;
+    const [l,r]=banksAt(y);
+    const x=l+(r-l)*noise(i+350);
+    rect(i%3?'#8ac8ba':'#c0e4c8',x,y,Math.min(2+y/33,r-x),1);
+  }
+  for(let i=0;i<65;i++){
+    const x=noise(i+600)*width;
+    const y=113+noise(i+690)*46;
+    const [l,r]=banksAt(y);
+    if(x<l-7||x>r+7) tree(x,y,y>145?1:.6);
+  }
+  for(let x=0;x<width;x++){
+    const y=Math.round(hill(x));
+    rect('#a1bd5b',x,y,1,2);
+    rect('#729c48',x,y+2,1,10);
+    rect('#527e40',x,y+12,1,12);
+    rect('#365e37',x,y+24,1,height-y-24);
+  }
+  for(let i=0;i<390;i++){
+    const x=noise(i+990)*width;
+    const y=hill(x)+3+noise(i+1500)*(height-hill(x)-3);
+    const sway=Math.sin(time*.002+i)>0?1:0;
+    rect(y<hill(x)+21?'#98b759':'#50783e',x,y,2,1);
+    if(i%13===0){
+      rect('#adc781',x,y-3,1,3);
+      rect(i%2?'#f7d48a':'#f1b0a1',x+sway-1,y-4,3,2);
+    }
+  }
+}
+let animation;
+function frame(time){paint(time);animation=requestAnimationFrame(frame);}
+function render(){cancelAnimationFrame(animation);resize();if(reducedMotion.matches)paint(0);else animation=requestAnimationFrame(frame);}
+addEventListener('resize',render);
+reducedMotion.addEventListener('change',render);
+render();
+</script>
 </body>
 </html>
