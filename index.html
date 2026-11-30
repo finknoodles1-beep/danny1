@@ -58,12 +58,14 @@ dialog{width:min(90vw,32rem);background:#203a2b;color:#fff1c6;border:3px solid #
   .house-map-section { min-height: 15rem; height: 32dvh; }
   .house-sidebar { max-height: none; border-left: 0; }
 }
+.welcome-sign {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 </head>
 <body>
 <canvas id="landscape" aria-hidden="true"></canvas>
 <main>
 <h1>danny1.com</h1>
+<p class="welcome-sign">yo yo welcome in</p>
 <nav aria-label="Projects">
 <a class="tile" href="https://baygrub.club/"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#f4be66" d="M2 6h12v2H2zm1 6h10v2H3zM4 3h8v1h2v2H2V4h2z"/><path fill="#76ba61" d="M1 8h14v2H1z"/><path fill="#9e4a30" d="M2 10h12v2H2z"/><path fill="#fff0b9" d="M5 4h1v1H5zm5 0h1v1h-1z"/></svg>BayGrub</a>
 <button class="tile" id="house-open"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#f2bf6c" d="M3 7h10v8H3z"/><path fill="#e57c67" d="M7 1h2v1h2v2h2v2h2v2H1V6h2V4h2V2h2z"/><path fill="#294b46" d="M6 10h4v5H6zm-2-1h1v2H4zm7 0h1v2h-1z"/></svg>Chat House</button>
@@ -195,6 +197,46 @@ function drawDeer(time) {
   polygon('#754a33',[[2,-4],[4,-4],[4-gait,1],[3-gait,1]]);
   ctx.restore();
 }
+// Paint the lettering once at the same resolution as the landscape.
+const signBoard = document.createElement('canvas');
+signBoard.width = 69;
+signBoard.height = 12;
+const wood = signBoard.getContext('2d');
+function plank(color, x, y, w, h) {
+  wood.fillStyle = color;
+  wood.fillRect(x,y,w,h);
+}
+plank('#64472e',0,1,68,10);
+plank('#785334',1,2,68,10);
+plank('#a77748',1,1,66,9);
+plank('#cc9c5b',2,0,63,1);
+plank('#bd8c51',3,2,14,1);
+plank('#90683e',42,9,20,1);
+plank('#755335',1,5,1,1);
+plank('#755335',66,5,1,1);
+const signLetters = {
+  y:['101','101','011','001','110'], o:['000','111','101','101','111'],
+  w:['000','101','101','111','101'], e:['000','111','110','100','111'],
+  l:['100','100','100','100','011'], c:['000','111','100','100','111'],
+  m:['000','111','111','101','101'], i:['010','000','010','010','010'],
+  n:['000','110','101','101','101']
+};
+for (const [i,letter] of [...'yo yo welcome in'].entries()) {
+  (signLetters[letter] ?? []).forEach((row,y) => [...row].forEach((bit,x) => {
+    if (bit === '1') plank('#fff1ba',4+i*4+x,3+y,1,1);
+  }));
+}
+function drawWelcomeSign() {
+  const x = Math.max(2,Math.round(width*.28-signBoard.width/2));
+  const post = x+33;
+  const foot = Math.round(hill(post))+3;
+  rect('#779549',post-5,foot,12,2);
+  rect('#674b31',post-1,foot-13,4,14);
+  rect('#b48950',post-1,foot-12,1,12);
+  ctx.drawImage(signBoard,x,foot-22);
+  rect('#96b755',post-2,foot,2,1);
+  rect('#b5cb65',post+2,foot-1,1,2);
+}
 function paint(time) {
   const sky=ctx.createLinearGradient(0,0,0,129);
   sky.addColorStop(0,'#326f9c');
@@ -251,6 +293,7 @@ function paint(time) {
       rect(i%2?'#f7d48a':'#f1b0a1',x+sway-1,y-4,3,2);
     }
   }
+  drawWelcomeSign();
   drawDeer(time);
 }
 let animation;
