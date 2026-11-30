@@ -58,6 +58,108 @@ dialog{width:min(90vw,32rem);background:#203a2b;color:#fff1c6;border:3px solid #
   .house-map-section { min-height: 15rem; height: 32dvh; }
   .house-sidebar { max-height: none; border-left: 0; }
 }
+#house-dialog {background:#112923;border:2px solid #f4c77a;border-radius:0;box-shadow:0 0 0 4px #12251e,0 14px 0 #081713;width:min(94vw,88rem)}
+#house-dialog[open] {animation:house-arrive .24s ease-out both}
+.house-header {position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(#347c94,#74b8ab 60%,#457c53 61%,#28553c);min-height:8rem;border-bottom:4px solid #e5b76b}
+.house-header::before,.house-header::after {position:absolute;z-index:-1;content:"";width:5rem;height:.7rem;background:#fff3cb;box-shadow:1rem -.5rem #fff3cb,2rem .4rem #d5e6c4,10rem 1rem #d5e6c4;animation:house-cloud 16s ease-in-out infinite alternate}
+.house-header::before {top:1.6rem;left:48%}
+.house-header::after {top:3.5rem;left:70%;animation-direction:alternate-reverse}
+.house-header h2 {font:700 clamp(2.5rem,6vw,4.65rem)/.95 Georgia,serif;color:#fff0bd;text-shadow:0 4px #754735,0 7px #173b37}
+.house-header p {font:700 .85rem/1.6 ui-monospace,monospace;color:#122e27;background:#e2efbe;padding:.08rem .35rem;width:max-content;margin-bottom:.45rem}
+#house-dialog button {border-radius:0;font-weight:650}
+.house-map-section {min-height:36rem}
+#house-map {background:#203934}
+#house-tiles {opacity:.91;filter:grayscale(1) invert(.94) sepia(.42) hue-rotate(97deg) saturate(1.25) contrast(.87)}
+.house-map-label {position:absolute;top:.85rem;left:.85rem;padding:.4rem .65rem;background:#112923;border:1px solid #a8c77c;color:#e7efbc;font:700 .85rem ui-monospace,monospace;pointer-events:none}
+.house-sidebar {background:#172e27}
+#house-form,#house-details {border:1px solid #597452;background:#203a30;padding:1rem;box-shadow:3px 3px #0f231c}
+#house-form > div {display:grid;grid-template-columns:minmax(0,1fr) auto}
+#house-form input {width:100%;border-radius:0}
+#house-form details {margin-top:.7rem}.house-sidebar summary {cursor:pointer;color:#c8e6a1}
+#house-form details label {margin-top:.45rem}
+#house-status:empty {min-height:0;margin:0}
+.house-queue {display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:1.15rem 0 .55rem}
+.house-queue h3 {font:700 1.05rem ui-monospace,monospace;margin:0}
+.house-queue select {max-width:56%;background:#12271f;color:#fff0c9;border:1px solid #8eae79;padding:.4rem}
+#house-list {display:grid;grid-template-columns:1fr}
+#house-list button {display:flex;justify-content:space-between;gap:.5rem;align-items:center}
+#house-list button[aria-pressed=true] {background:#354b35;border-color:#f4c77a}
+.house-ratings {display:flex;flex-wrap:wrap;gap:.4rem}
+#house-dialog [data-rating=pursue] {--rating:#b7ec81}
+#house-dialog [data-rating=maybe] {--rating:#ffcf68}
+#house-dialog [data-rating=killed] {--rating:#ff9a93}
+#house-dialog .house-ratings button {border-color:var(--rating);color:var(--rating)}
+#house-dialog .house-ratings button[aria-pressed=true] {background:var(--rating);color:#172720}
+#house-dialog .house-badge {color:var(--rating,#cad0bb);font-size:.75rem;text-align:right}
+#house-pins .house-pin[data-rating] {border-color:var(--rating,#f1eee1)}
+#house-pins .house-pin[aria-pressed=true] {background:var(--rating,#ffd064);animation:house-beacon 2s ease-out infinite}
+@keyframes house-cloud {to {transform:translateX(6rem)}}
+@keyframes house-arrive {from {opacity:0;transform:translateY(.7rem)}}
+@keyframes house-beacon {50% {box-shadow:0 0 0 5px #f4c77a65}}
+@media (max-width:760px) {.house-map-section {min-height:15rem;height:32dvh}.house-header {min-height:6rem}.house-sidebar {padding:.75rem}}
+@media (prefers-reduced-motion:reduce) {#house-dialog[open],.house-header::before,.house-header::after,#house-pins .house-pin[aria-pressed=true] {animation:none}}
+
+.house-layout {grid-template-columns:minmax(0,1fr) minmax(21rem,32rem);grid-template-areas:"map queue" "detail queue";align-items:start}
+.house-map-section {grid-area:map;min-height:clamp(19rem,53dvh,36rem)}
+.house-sidebar {grid-area:queue;position:sticky;top:0;max-height:none;overflow:visible}
+#house-details {grid-area:detail;margin:.9rem}
+.house-search {display:block;width:100%;background:#0c1719;color:inherit;border:1px solid #8eae79;padding:.5rem .65rem;margin-bottom:.6rem}
+#house-list {max-height:min(40dvh,26rem);overflow:auto;overscroll-behavior:contain;padding:.15rem}
+.house-list-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.35rem}
+.house-list-row > button {width:100%;min-height:3rem}
+.house-list-row strong,.house-list-row small {display:block;text-align:left;overflow-wrap:anywhere}
+.house-list-row small {color:#c3d4c3;font-weight:400}
+.house-list-row label {font-size:.78rem}
+.house-compare {margin-top:.8rem;overflow:auto}
+.house-compare table {border-collapse:collapse;width:100%;font-size:.85rem}
+.house-compare th,.house-compare td {border:1px solid #597452;text-align:left;padding:.5rem;min-width:6rem;vertical-align:top}
+.house-edit {display:grid;gap:.65rem;margin:1rem 0}
+.house-edit label {display:grid;gap:.25rem}
+.house-edit input,.house-edit textarea {box-sizing:border-box;width:100%;background:#0c1719;color:inherit;border:1px solid #8eae79;padding:.5rem;font:inherit}
+#house-dialog .house-remove {color:#ffaaa3;border-color:#c37871}
+@media(max-width:760px){.house-layout{grid-template-columns:1fr;grid-template-areas:"map" "queue" "detail"}.house-sidebar{position:static}#house-list{max-height:15rem}}
+
+#house-dialog {width:min(96vw,96rem);max-height:95dvh}
+.house-header {min-height:0;padding:.75rem clamp(1rem,2vw,1.8rem);border-bottom-width:2px}
+.house-header h2 {font-size:clamp(1.8rem,4vw,3rem);text-shadow:0 3px #754735,0 5px #173b37}
+.house-header p,.house-map-label {display:none}
+.house-layout {grid-template-columns:minmax(0,1fr) minmax(16rem,23rem)}
+.house-map-section {min-height:clamp(23rem,70dvh,52rem)}
+#house-map {background:#233d39}
+#house-tiles {opacity:1;filter:grayscale(1) invert(.95) sepia(.16) hue-rotate(115deg) saturate(1.6) contrast(1.14)}
+.house-map-tools {position:absolute;top:.75rem;right:.75rem;z-index:3}
+#house-dialog .house-map-tools button {background:#102622;color:#f9e8bb;border-color:#92aa81;box-shadow:0 2px 8px #081713aa}
+.house-sidebar {padding:1rem;border-left-color:#466451}
+.house-queue {margin:0 0 .65rem}
+.house-queue h3 {font:700 1.25rem Georgia,serif}
+.house-queue-actions {display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:.6rem}
+#house-dialog .house-queue-actions button {font-size:.8rem;padding:.35rem .5rem}
+#house-dialog #house-import-toggle {background:#efd095;color:#22372c;border-color:#efd095}
+#house-form {margin-bottom:.65rem;padding:.65rem;box-shadow:none}
+#house-form > div {grid-template-columns:minmax(0,1fr) auto}
+#house-form input {width:100%}
+.house-queue-controls {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;margin-bottom:.5rem}
+.house-queue-controls input,.house-queue-controls select {width:100%;min-width:0;margin:0;padding:.4rem;background:#12271f;color:#f9e8bb;border:1px solid #6d8968;font:inherit;font-size:.85rem}
+.house-queue-controls select {max-width:8rem}
+#house-list {max-height:45dvh}
+.house-list-row {display:block}
+.house-sidebar[data-comparing] .house-list-row {display:grid}
+.house-sidebar:not([data-comparing]) .house-list-row label {display:none}
+.house-sidebar:not([data-comparing]) #house-compare {display:none}
+.house-list-row > button {min-height:2.75rem}
+.house-list-row small {font-size:.72rem}
+#house-dialog[data-map-expanded] {width:97vw;max-width:none}
+#house-dialog[data-map-expanded] .house-layout {display:block}
+#house-dialog[data-map-expanded] .house-sidebar,#house-dialog[data-map-expanded] #house-details {display:none}
+#house-dialog[data-map-expanded] .house-map-section {height:calc(94dvh - 5rem);min-height:0}
+@media(max-width:760px) {.house-layout{grid-template-columns:1fr}.house-map-section{height:48dvh;min-height:17rem}.house-sidebar{position:static}#house-list{max-height:16rem}}
+
+#house-list .house-list-row[data-ranking] {display:grid;grid-template-columns:auto minmax(0,1fr)}
+.house-sidebar[data-comparing] #house-list .house-list-row[data-ranking] {grid-template-columns:auto minmax(0,1fr) auto}
+#house-dialog .house-list-row > .house-grip {width:1.7rem;min-height:2.75rem;padding:0;color:#e4cc9a;cursor:grab;touch-action:none;user-select:none}
+#house-dialog .house-grip[aria-pressed=true] {background:#efd095;color:#22372c;cursor:grabbing}
+.house-list-row[data-drop-target] {outline:1px dashed #f4c77a;outline-offset:-1px}
+
 .welcome-sign {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 </head>
@@ -82,17 +184,31 @@ dialog{width:min(90vw,32rem);background:#203a2b;color:#fff1c6;border:3px solid #
       <div class="house-layout">
         <section class="house-map-section" aria-label="Listing map">
           <div id="house-map"><div id="house-tiles" aria-hidden="true"></div><div id="house-pins"></div></div>
+          <div class="house-map-tools"><button id="house-expand" type="button" aria-pressed="false">Expand map</button></div>
           <a class="house-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
         </section>
         <section class="house-sidebar" aria-label="Saved listings">
-          <form id="house-form">
+          <div class="house-queue"><h3 id="house-count">Saved listings</h3></div>
+          <div class="house-queue-actions">
+            <button id="house-import-toggle" type="button" aria-expanded="false" aria-controls="house-form">Add listing</button>
+            <button id="house-compare-toggle" type="button" aria-pressed="false">Compare</button>
+          </div>
+          <form id="house-form" hidden>
             <label for="house-url">Listing link</label>
-            <div><input id="house-url" type="url" placeholder="Paste a property URL" required><button>Add listing</button></div>
-            <p id="house-status" role="status"></p>
-          </form>
+            <div><input id="house-url" type="text" autocapitalize="off" spellcheck="false" placeholder="Zillow, Redfin, or Trulia" required><button>Add listing</button></div>
+            <details><summary>Add address manually</summary><label for="house-address">Street address, city, state, and ZIP</label><input id="house-address" maxlength="250"></details>
+            </form>
+          <p id="house-status" role="status"></p>
+          <div class="house-queue-controls">
+            <input class="house-search" id="house-search" type="search" aria-label="Search listings" placeholder="Search listings">
+            <select id="house-filter" aria-label="Filter listings by rating">
+            <option value="all">All listings</option><option value="unrated">Unrated</option>
+            <option value="pursue">Should apply and pursue tour</option><option value="maybe">Maybe apply</option><option value="killed">Killed</option>
+          </select></div>
           <div id="house-list"></div>
-          <article id="house-details"></article>
+          <section class="house-compare" id="house-compare" aria-label="Compare listings" hidden></section>
         </section>
+        <article id="house-details"></article>
       </div>
     </dialog>
 <dialog id="project"><h2 id="project-title"></h2><p>Project link coming soon.</p><form method="dialog"><button>Close</button></form></dialog>
@@ -307,9 +423,131 @@ render();
 const dialog = document.querySelector('#house-dialog');
 const opener = document.querySelector('#house-open');
 const form = document.querySelector('#house-form');
+const sidebar = document.querySelector('.house-sidebar');
+const expandMap = document.querySelector('#house-expand');
+const importToggle = document.querySelector('#house-import-toggle');
+const compareToggle = document.querySelector('#house-compare-toggle');
+
+expandMap.onclick = () => {
+  const expanded = dialog.toggleAttribute('data-map-expanded');
+  expandMap.textContent = expanded ? 'Restore map' : 'Expand map';
+  expandMap.setAttribute('aria-pressed', String(expanded));
+};
+importToggle.onclick = () => {
+  form.hidden = !form.hidden;
+  importToggle.setAttribute('aria-expanded', String(!form.hidden));
+  if (!form.hidden) document.querySelector('#house-url').focus();
+};
+compareToggle.onclick = () => {
+  const comparing = sidebar.toggleAttribute('data-comparing');
+  compareToggle.setAttribute('aria-pressed', String(comparing));
+  status.textContent = comparing ? 'Select up to three listings to compare.' : '';
+};
 const input = document.querySelector('#house-url');
 const status = document.querySelector('#house-status');
 const list = document.querySelector('#house-list');
+const houseAddress = document.querySelector('#house-address');
+const filter = document.querySelector('#house-filter');
+const count = document.querySelector('#house-count');
+const ratings = { pursue: 'Should apply and pursue tour', maybe: 'Maybe apply', killed: 'Killed' };
+const search = document.querySelector('#house-search');
+const comparison = document.querySelector('#house-compare');
+const compared = new Set();
+let ranked = false;
+let grabbed = null;
+let savingRank = false;
+const canRank = () => listings.length > 1 && filter.value === 'all' && !search.value.trim();
+
+async function moveListing(url, target) {
+  if (savingRank || !canRank() || url === target) return;
+  const from = listings.findIndex(item => item.url === url);
+  const to = listings.findIndex(item => item.url === target);
+  if (from < 0 || to < 0) return;
+  const order = listings.map(item => item.url);
+  order.splice(from, 1);
+  order.splice(to, 0, url);
+  grabbed = null;
+  savingRank = true;
+  try {
+    await request({
+      method: 'PATCH', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({order})
+    });
+    const byUrl = new Map(listings.map(item => [item.url, item]));
+    listings = order.map(itemUrl => byUrl.get(itemUrl)).filter(Boolean)
+      .concat(listings.filter(item => !order.includes(item.url)));
+    ranked = true;
+    status.textContent = titleOf(byUrl.get(url) ?? {address:'Listing'}) + ' moved to rank ' + (to + 1) + '.';
+  } catch (error) {
+    status.textContent = error.message || 'Could not save listing order.';
+  } finally {
+    savingRank = false;
+    renderQueue();
+    mapView();
+    [...list.querySelectorAll('.house-grip')].find(button => button.dataset.url === url)?.focus({preventScroll:true});
+  }
+}
+
+function addRankHandle(row, item) {
+  row.dataset.ranking = '';
+  const grip = element('button', '⠿', 'house-grip');
+  grip.type = 'button';
+  row.dataset.url = item.url;
+  let pointerStart;
+  let pointerMoved = false;
+  let destination;
+  grip.dataset.url = item.url;
+  grip.title = 'Drag to rank, or use the Up and Down arrow keys';
+  grip.setAttribute('aria-label', 'Reorder ' + titleOf(item));
+  grip.setAttribute('aria-pressed', String(grabbed === item.url));
+  grip.onclick = event => {
+    if ((pointerMoved && event.detail !== 0) || savingRank) return;
+    if (grabbed && grabbed !== item.url) {
+      void moveListing(grabbed, item.url);
+      return;
+    }
+    grabbed = grabbed ? null : item.url;
+    grip.setAttribute('aria-pressed', String(Boolean(grabbed)));
+    status.textContent = grabbed ? 'Choose another reorder handle to move this listing.' : '';
+  };
+  grip.onkeydown = event => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    const index = listings.findIndex(entry => entry.url === item.url);
+    const target = listings[index + (event.key === 'ArrowUp' ? -1 : 1)];
+    if (target) void moveListing(item.url, target.url);
+  };
+  grip.onpointerdown = event => {
+    pointerMoved = false;
+    if (!event.isPrimary || event.button !== 0 || savingRank) return;
+    pointerStart = [event.clientX, event.clientY];
+    grip.setPointerCapture(event.pointerId);
+  };
+  grip.onpointermove = event => {
+    if (!pointerStart || !grip.hasPointerCapture(event.pointerId)) return;
+    if (!pointerMoved && Math.hypot(event.clientX - pointerStart[0], event.clientY - pointerStart[1]) < 5) return;
+    pointerMoved = true;
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.house-list-row');
+    if (destination) delete destination.dataset.dropTarget;
+    destination = target && list.contains(target) && target !== row ? target : null;
+    if (destination) destination.dataset.dropTarget = '';
+  };
+  grip.onpointerup = () => {
+    if (pointerMoved && destination) void moveListing(item.url, destination.dataset.url);
+  };
+  grip.onlostpointercapture = () => {
+    pointerStart = null;
+    if (destination) delete destination.dataset.dropTarget;
+    destination = null;
+  };
+  row.append(grip);
+}
+const titleOf = item => item.nickname || item.name || item.address;
+const visibleListings = () => {
+  const query = search.value.trim().toLowerCase();
+  return listings.filter(item => (filter.value === 'all' || (item.rating ?? 'unrated') === filter.value) &&
+    [item.nickname, item.name, item.address].some(value => value?.toLowerCase().includes(query)));
+};
 const details = document.querySelector('#house-details');
 const map = document.querySelector('#house-map');
 const tiles = document.querySelector('#house-tiles');
@@ -343,7 +581,7 @@ function pixel([longitude, latitude], zoom) {
 function mapView() {
   const { clientWidth: width, clientHeight: height } = map;
   if (!width || !height) return;
-  const points = [[-121.98, 37.39], [-121.82, 37.28], ...listings.map(item => item.point)];
+  const points = [[-121.98, 37.39], [-121.82, 37.28], ...visibleListings().map(item => item.point)];
   let zoom = 12;
   let bounds;
   for (; zoom >= 0; zoom--) {
@@ -371,40 +609,203 @@ function mapView() {
     }
     tiles.replaceChildren(fragment);
   }
-  pins.replaceChildren(...listings.map((item, index) => {
+  pins.replaceChildren(...visibleListings().map((item, index) => {
     const [x, y] = pixel(item.point, zoom);
     const marker = element('button', String(index + 1), 'house-pin');
     marker.type = 'button';
-    marker.setAttribute('aria-label', item.address);
+    marker.dataset.rating = item.rating ?? 'unrated';
+    marker.setAttribute('aria-label', titleOf(item));
     marker.setAttribute('aria-pressed', String(item.url === active));
     marker.style.left = (x - left) + 'px';
     marker.style.top = (y - top) + 'px';
-    marker.onclick = () => select(item.url, true);
+    marker.onclick = () => select(item.url, !dialog.hasAttribute('data-map-expanded'));
     return marker;
   }));
 }
 
-function render() {
-  list.replaceChildren(...listings.map((item, index) => {
-    const button = element('button', (index + 1) + '  ' + item.address.split(',')[0]);
+function monthlyPrice(item) {
+  if (item.quotedRent) return dollars.format(item.quotedRent) + '/mo (your quote)';
+  if (item.monthlyLow && item.monthlyHigh) return dollars.format(item.monthlyLow) + '–' + dollars.format(item.monthlyHigh) + '/mo total';
+  if (item.rent) return dollars.format(item.rent) + '/mo rent';
+  return 'Price unavailable';
+}
+function tourLabel(item) {
+  return item.tour ? new Date(item.tour).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}) : 'Unscheduled';
+}
+function renderComparison() {
+  const selected = listings.filter(item => compared.has(item.url));
+  comparison.hidden = !selected.length;
+  comparison.replaceChildren();
+  if (!selected.length) return;
+  comparison.append(element('h3', 'Compare listings'));
+  const table = element('table', '');
+  const head = table.createTHead().insertRow();
+  head.append(element('th', 'Detail'), ...selected.map(item => element('th', titleOf(item))));
+  const commuteNames = [...new Set(selected.flatMap(item => item.commutes.map(route => route.name)))];
+  const rows = [
+    ['Monthly price', monthlyPrice],
+    ['Beds / baths', item => (item.beds ?? '—') + ' / ' + (item.baths ?? '—')],
+    ['Tour', tourLabel],
+    ['Rating', item => ratings[item.rating] ?? 'Unrated'],
+    ...commuteNames.map(name => [name + ' drive', item => {
+      const minutes = item.commutes.find(route => route.name === name)?.minutes;
+      return minutes == null ? '—' : minutes + ' min';
+    }])
+  ];
+  const body = table.createTBody();
+  for (const [label, value] of rows) {
+    const row = body.insertRow();
+    const heading = element('th', label);
+    heading.scope = 'row';
+    row.append(heading, ...selected.map(item => element('td', value(item))));
+  }
+  comparison.append(table);
+}
+
+function listingEditor(item) {
+  const editor = element('form', '', 'house-edit');
+  const fields = [['nickname','Nickname','input',60], ['quotedRent','Your quoted monthly rent ($)','input',12], ['tour','Tour date and time','input',16], ['notes','Decision notes','textarea',3000]];
+  for (const [name, title, tag, limit] of fields) {
+    const label = element('label', title);
+    const input = element(tag, '');
+    input.name = name;
+    if (name === 'tour') input.type = 'datetime-local';
+    else input.maxLength = limit;
+    if (name === 'quotedRent') input.inputMode = 'decimal';
+    input.value = item[name] ?? '';
+    label.append(input);
+    editor.append(label);
+  }
+  const save = element('button', 'Save listing details');
+  editor.append(save);
+  editor.onsubmit = async event => {
+    event.preventDefault();
+    save.disabled = true;
+    try {
+      const {listing} = await request({
+        method: 'PATCH', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({url:item.url,...Object.fromEntries(new FormData(editor))})
+      });
+      listings = listings.map(entry => entry.url === listing.url ? listing : entry);
+      if (!visibleListings().some(entry => entry.url === active)) active = visibleListings()[0]?.url ?? null;
+      render();
+      status.textContent = 'Listing details saved.';
+    } catch (error) {
+      save.disabled = false;
+      status.textContent = error.message || 'Could not save listing details.';
+    }
+  };
+  return editor;
+}
+
+function removalControl(item) {
+  const panel = element('details', '');
+  panel.append(element('summary', 'Remove listing'));
+  const remove = element('button', 'Confirm removal', 'house-remove');
+  panel.append(element('p', 'Remove ' + titleOf(item) + ' and its saved details?'), remove);
+  remove.onclick = async () => {
+    remove.disabled = true;
+    try {
+      await request({
+        method: 'DELETE', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({url:item.url})
+      });
+      listings = listings.filter(entry => entry.url !== item.url);
+      compared.delete(item.url);
+      if (active === item.url) active = visibleListings()[0]?.url ?? null;
+      render();
+      status.textContent = 'Listing removed.';
+    } catch (error) {
+      remove.disabled = false;
+      status.textContent = error.message || 'Could not remove listing.';
+    }
+  };
+  return panel;
+}
+
+function renderQueue() {
+  const visible = visibleListings();
+  count.textContent = visible.length === listings.length ? 'Listings (' + listings.length + ')' : 'Listings (' + visible.length + ' of ' + listings.length + ')';
+  const scroll = list.scrollTop;
+  list.replaceChildren(...visible.map((item, index) => {
+    const row = element('div', '', 'house-list-row');
+    if (canRank()) addRankHandle(row, item);
+    const button = element('button', '');
+    const identity = element('span', '');
+    identity.append(element('strong', (index + 1) + '  ' + titleOf(item)));
+    identity.append(element('small', monthlyPrice(item)));
+    const badge = element('span', ratings[item.rating] ?? 'Unrated', 'house-badge');
+    badge.dataset.rating = item.rating ?? 'unrated';
+    button.append(identity, badge);
     button.setAttribute('aria-pressed', String(item.url === active));
     button.onclick = () => select(item.url, true);
-    return button;
+    const label = element('label', '');
+    const check = element('input', '');
+    check.type = 'checkbox';
+    check.checked = compared.has(item.url);
+    check.setAttribute('aria-label', 'Compare ' + titleOf(item));
+    check.onchange = () => {
+      if (check.checked && compared.size === 3) {
+        check.checked = false;
+        status.textContent = 'Compare up to three listings at a time.';
+        return;
+      }
+      if (check.checked) compared.add(item.url);
+      else compared.delete(item.url);
+      renderComparison();
+    };
+    label.append(check, ' Compare');
+    row.append(button, label);
+    return row;
   }));
+  list.scrollTop = scroll;
+  renderComparison();
+}
+
+function render() {
+  renderQueue();
   mapView();
   const item = listings.find(entry => entry.url === active);
   details.replaceChildren();
   if (!item) {
-    details.append(element('p', 'Paste a listing to pin it on the map.'));
+    details.append(element('p', listings.length ? 'No listings match this filter.' : 'Paste a listing to pin it on the map.'));
     return;
   }
   const facts = [
-    item.rent && dollars.format(item.rent) + '/mo',
     item.beds && item.beds + ' beds',
     item.baths && item.baths + ' baths',
     item.area && item.area.toLocaleString('en-US') + ' sq ft'
   ].filter(Boolean);
-  details.append(element('h3', item.address));
+  details.append(element('h3', titleOf(item)), element('p', monthlyPrice(item), 'house-facts'));
+  if (item.priceSource) details.append(element('p', item.priceSource, 'house-note'));
+  if (titleOf(item) !== item.address) details.append(element('p', item.address, 'house-note'));
+  const actions = element('div', '', 'house-ratings');
+  for (const [rating, label] of Object.entries(ratings)) {
+    const button = element('button', label);
+    button.dataset.rating = rating;
+    button.setAttribute('aria-pressed', String(item.rating === rating));
+    button.onclick = async () => {
+      for (const option of actions.children) option.disabled = true;
+      try {
+        const { listing } = await request({
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: item.url, rating })
+        });
+        listings = listings.map(entry => entry.url === listing.url ? listing : entry);
+        if (active === listing.url && !visibleListings().some(entry => entry.url === active)) {
+          active = visibleListings()[0]?.url ?? null;
+        }
+        render();
+        if (active === listing.url) details.querySelector('[data-rating="' + rating + '"]')?.focus();
+        status.textContent = 'Rating saved.';
+      } catch (error) {
+        status.textContent = error.message || 'Could not save the rating.';
+        for (const option of actions.children) option.disabled = false;
+      }
+    };
+    actions.append(button);
+  }
+  details.append(element('h4', 'Your next step'), actions);
   if (facts.length) details.append(element('p', facts.join(' · '), 'house-facts'));
   if (item.summary) details.append(element('p', item.summary));
   if (item.sourceNote) details.append(element('p', item.sourceNote, 'house-note'));
@@ -420,7 +821,9 @@ function render() {
     routeLink.append(element('strong', route.minutes === null ? 'Directions' : route.minutes + ' min'));
     routes.append(routeLink);
   }
-  details.append(routes, element('h4', 'Contact'), element('p', item.contact), link('Open original listing', item.url));
+  const edit = element('details', '');
+  edit.append(element('summary', 'Edit nickname, quoted rent, tour, or notes'), listingEditor(item));
+  details.append(routes, element('h4', 'Contact'), element('p', item.contact), link('Open original listing', item.url), edit, removalControl(item));
 }
 
 function select(url, focus) {
@@ -441,6 +844,12 @@ async function request(options) {
   return data;
 }
 
+filter.onchange = search.oninput = () => {
+  grabbed = null;
+  const visible = visibleListings();
+  if (!visible.some(item => item.url === active)) active = visible[0]?.url ?? null;
+  render();
+};
 opener.onclick = async () => {
   dialog.showModal();
   mapView();
@@ -450,6 +859,9 @@ opener.onclick = async () => {
   try {
     const data = await request();
     listings = data.listings;
+    ranked = data.ranked;
+    grabbed = null;
+    filter.value = 'all';
     if (!listings.some(item => item.url === active)) active = listings[0]?.url ?? null;
     render();
     status.textContent = '';
@@ -469,11 +881,19 @@ form.onsubmit = async event => {
   status.textContent = 'Importing the listing and checking commutes…';
   try {
     const { listing } = await request({
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: input.value })
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: input.value, address: houseAddress.value })
     });
-    if (!listings.some(item => item.url === listing.url)) listings.unshift(listing);
+    if (!listings.some(item => item.url === listing.url)) {
+      if (ranked) listings.push(listing);
+      else listings.unshift(listing);
+    }
+    filter.value = 'all';
+    search.value = '';
     select(listing.url);
-    input.value = '';
+    form.reset();
+    form.hidden = true;
+    importToggle.setAttribute('aria-expanded', 'false');
+    importToggle.focus();
     status.textContent = 'Listing saved.';
   } catch (error) {
     status.textContent = error.message || 'Could not add this listing.';

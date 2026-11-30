@@ -4,7 +4,7 @@ const destinations = [
   { name: 'Westpak', address: '83 Great Oaks Boulevard, San Jose, CA', point: [-121.77908881, 37.23383986] }
 ];
 const providers = {
-  'www.zillow.com': /^\/homedetails\/[\w-]+\/\d+_zpid\/?$/,
+  'www.zillow.com': /^\/(?:homedetails\/[\w-]+\/\d+_zpid|apartments\/[\w-]+\/[\w-]+\/[\w-]+)\/?$/,
   'www.trulia.com': /^\/home\/[\w-]+-\d+\/?$/,
   'www.redfin.com': /^\/CA\/[\w-]+\/[\w.-]+\/home\/\d+\/?$/
 };
@@ -28,7 +28,9 @@ const desdemona = {
 function listingUrl(input) {
   if (typeof input !== 'string' || input.length > 2000) return null;
   try {
-    const link = new URL(input.trim());
+    const pasted = input.trim().replace(/^['"]|['"]$/g, '');
+    const markdown = pasted.match(/^\[[^\]]*\]\((https:\/\/[^\s)]+)\)$/i);
+    const link = new URL(markdown?.[1] ?? pasted);
     const host = link.hostname.startsWith('www.') ? link.hostname : 'www.' + link.hostname;
     if (link.protocol !== 'https:' || link.port || link.username || link.password ||
         !Object.hasOwn(providers, host) || !providers[host].test(link.pathname)) return null;
@@ -90,8 +92,33 @@ function number(value) {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
+const berryessaUrl = 'https://www.zillow.com/apartments/san-jose-ca/renew-berryessa/5Xk27R/';
+const berryessaFacts = {
+  monthlyLow: 3279, monthlyHigh: 3479,
+  priceSource: 'Zillow total monthly price snapshot. Confirm the unit quote with leasing.',
+  summary: 'One- and two-bedroom apartments in North San Jose, with private outdoor space and community amenities.',
+  considerations: [
+    'Pet rent is listed at $50 per pet per month, with a two-pet maximum.',
+    'Ask for the deposit, utilities, parking charges, lease term, and a written unit-specific quote.',
+    'The property offers tours through its leasing office.'
+  ]
+};
+const adelineUrl = 'https://www.zillow.com/homedetails/805-Adeline-Ave-San-Jose-CA-95136/69303335_zpid/';
+const adelineFacts = {
+  rent: 5000, beds: 4, area: 2414,
+  priceSource: 'Zillow advertises $5,000/mo. MLS listing ML82066641 shows $4,700/mo. Confirm the current quote.',
+  summary: 'Renovated Communications Hill house with four bedrooms, in-unit laundry, central air, and an attached two-car garage.',
+  considerations: [
+    'Zillow lists a 12-month lease and a deposit equal to one month’s rent.',
+    'Tenant pays gas, electricity, and water. Garbage, sewer, and HOA dues are listed as included.',
+    'Zillow lists no pets. Ask about HOA rules, tour scheduling, and the exact bathroom count, which varies by source.'
+  ]
+};
+const verifiedFacts = new Map([[berryessaUrl, berryessaFacts], [adelineUrl, adelineFacts]]);
+const withKnownFacts = item => ({...item,...verifiedFacts.get(item.url)});
+
 function summarize(data) {
-  const description = decode(data.description).slice(0, 12000);
+  const description = decode(String(data.description ?? '').replace(/<[^>]+>/g, ' ')).slice(0, 12000);
   const features = [
     [/in[- ]unit laundry|washer and dryer/i, 'in-unit laundry'],
     [/private patio|private backyard/i, 'private outdoor space'],
@@ -103,14 +130,19 @@ function summarize(data) {
   if (/utilities|tenant pays|garbage included/i.test(description)) considerations.push('Check which utilities are included and which the group would pay.');
   if (/lease term|months? lease|month.to.month/i.test(description)) considerations.push('Confirm the minimum lease term and whether shorter leases cost more.');
   if (/application required|before (?:a )?tour|currently occupied/i.test(description)) considerations.push('Ask about occupancy, application timing, and how to book a tour.');
+  const relevant = description.split(/(?<=[.!?])\s+|[•|]/)
+    .map(line => line.trim())
+    .filter(line => line.length >= 10 && line.length <= 350 && /deposit|fees?|utilities|lease|pets?|parking|available|tour/i.test(line))
+    .slice(0, 5);
+  if (relevant.length) considerations.unshift(...new Set(relevant));
   if (!considerations.length) considerations.push('Confirm total monthly cost, availability, parking, and lease terms with the listing contact.');
   return {
-    summary: features.length ? 'Listing highlights include ' + new Intl.ListFormat('en').format(features) + '.' : '',
+    summary: features.length ? 'Listing highlights include ' + new Intl.ListFormat('en').format(features) + '.' : description.slice(0, 280),
     considerations
   };
 }
 
-async function importListing(link) {
+async function importListing(link, manualAddress) {
   let data = {};
   try {
     const response = await fetch(link, { redirect: 'error', signal: AbortSignal.timeout(4500) });
@@ -119,10 +151,20 @@ async function importListing(link) {
   if (!data.address && link.hostname === 'www.zillow.com' && /\/19800910_zpid\/$/.test(link.pathname)) {
     return desdemona;
   }
-  const address = data.address?.addressRegion === 'CA'
+  if (!manualAddress && link.pathname.endsWith('/renew-berryessa/5Xk27R/')) {
+    return {
+      name: 'ReNew Berryessa', address: '1265 N Capitol Ave, San Jose, CA 95132',
+      point: [-121.8651337, 37.3896169],
+      summary: 'Apartment community with one- and two-bedroom floor plans.',
+      considerations: ['Confirm unit availability, monthly costs, and tour times with the leasing office.'],
+      contact: 'Contact the leasing office through the original listing.',
+      sourceNote: 'Community address verified using the property website.'
+    };
+  }
+  const address = manualAddress || (data.address?.addressRegion === 'CA'
     ? [data.address.streetAddress, data.address.addressLocality, 'CA ' + (data.address.postalCode ?? '')].map(decode).filter(Boolean).join(', ')
-    : addressFromUrl(link);
-  if (!address) throw new Error('The listing did not expose an address. Try the full property link from Zillow, Redfin, or Trulia.');
+    : addressFromUrl(link));
+  if (!address) throw new Error('The listing did not expose an address. Enter the street address, city, state, and ZIP below, then try again.');
   const point = await geocode(address).catch(() => null);
   if (!point) throw new Error('The listing address could not be placed on the map.');
   if (point[0] < -122.22 || point[0] > -121.64 || point[1] < 37.15 || point[1] > 37.56) {
@@ -130,10 +172,14 @@ async function importListing(link) {
   }
   const details = summarize(data);
   const offer = Array.isArray(data.offers) ? data.offers[0] : data.offers;
-  const rent = /rent|lease/i.test(String(offer?.businessFunction ?? '')) ? number(offer?.price) : null;
+  const description = decode(data.description);
+  const monthly = description.match(/\b(?:monthly rent|rent)\s*(?:is|:)?\s*\$([\d,]+)/i);
+  const offerIsRent = /rent|lease/i.test(String(offer?.businessFunction ?? ''));
+  const rent = (offerIsRent ? number(offer?.price) : null) ?? number(monthly?.[1]);
   const contact = data.telephone ?? data.seller?.telephone ?? data.offeredBy?.telephone;
   return {
     address, point, ...details, rent,
+    ...(rent ? {priceSource:'Advertised rent. Confirm mandatory fees and total monthly cost.'} : {}),
     beds: number(data.numberOfBedrooms),
     baths: number(data.numberOfBathroomsTotal ?? data.numberOfFullBathrooms),
     area: /^(?:FTK|sq\.?\s*ft|square feet)$/i.test(data.floorSize?.unitCode ?? data.floorSize?.unitText ?? '') ? number(data.floorSize?.value) : null,
@@ -157,22 +203,64 @@ async function commutes(point) {
 export async function chatHouse(request, db, json, error) {
   if (request.method === 'GET') {
     const rows = await db.prepare('SELECT listing FROM house_listings ORDER BY created_at DESC, rowid DESC').all();
-    return json({ listings: rows.results.map(row => JSON.parse(row.listing)) });
+    const saved = await db.prepare('SELECT urls FROM house_order WHERE id=1').first();
+    const listings = rows.results.map(row => withKnownFacts(JSON.parse(row.listing)));
+    const ranks = new Map((saved ? JSON.parse(saved.urls) : []).map((url, index) => [url, index]));
+    listings.sort((a, b) => (ranks.get(a.url) ?? Infinity) - (ranks.get(b.url) ?? Infinity));
+    return json({ listings, ranked: Boolean(saved) });
   }
-  if (request.method !== 'POST') return error('Method not allowed.', 405);
+  if (!['POST', 'PATCH', 'DELETE'].includes(request.method)) return error('Method not allowed.', 405);
   const input = await request.json().catch(() => null);
+  if (request.method === 'PATCH' && Array.isArray(input?.order)) {
+    const order = input.order;
+    const rows = await db.prepare('SELECT url FROM house_listings').all();
+    const urls = new Set(rows.results.map(row => row.url));
+    if (order.length !== urls.size || new Set(order).size !== order.length || !order.every(url => urls.has(url))) {
+      return error('Listings have changed. Reopen Chat House before ranking again.', 409);
+    }
+    await db.prepare('INSERT INTO house_order (id, urls) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET urls=excluded.urls')
+      .bind(JSON.stringify(order)).run();
+    return json({ ranked: true });
+  }
   const link = listingUrl(input?.url);
   if (!link) return error('Paste a full Zillow, Redfin, or Trulia property link.');
   const url = link.href;
   const find = () => db.prepare('SELECT listing FROM house_listings WHERE url=?').bind(url).first();
+  if (request.method === 'DELETE') {
+    const removed = await db.prepare('DELETE FROM house_listings WHERE url=? RETURNING url').bind(url).first();
+    return removed ? json({ removed: removed.url }) : error('Listing not found.', 404);
+  }
+  if (request.method === 'PATCH') {
+    const fields = {};
+    if (Object.hasOwn(input, 'quotedRent')) {
+      if (input.quotedRent !== '' && (!/^\d{1,7}(?:\.\d{1,2})?$/.test(input.quotedRent) || !number(input.quotedRent))) {
+        return error('Enter a positive monthly rent in dollars.');
+      }
+      fields.quotedRent = input.quotedRent === '' ? null : number(input.quotedRent);
+    }
+    if (Object.hasOwn(input, 'rating')) {
+      if (!['pursue', 'maybe', 'killed'].includes(input.rating)) return error('Choose a listing rating.');
+      fields.rating = input.rating;
+    }
+    for (const [key, limit] of [['nickname', 60], ['notes', 3000], ['tour', 16]]) {
+      if (!Object.hasOwn(input, key)) continue;
+      if (typeof input[key] !== 'string' || input[key].length > limit) return error('Invalid ' + key + '.');
+      fields[key] = input[key].trim();
+    }
+    if (fields.tour && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(fields.tour)) return error('Enter a tour date and time.');
+    if (!Object.keys(fields).length) return error('No listing changes provided.');
+    const result = await db.prepare('UPDATE house_listings SET listing=json_patch(listing, ?) WHERE url=? RETURNING listing')
+      .bind(JSON.stringify(fields), url).first();
+    return result ? json({ listing: withKnownFacts(JSON.parse(result.listing)) }) : error('Listing not found.', 404);
+  }
   const existing = await find();
-  if (existing) return json({ listing: JSON.parse(existing.listing) });
+  if (existing) return json({ listing: withKnownFacts(JSON.parse(existing.listing)) });
   let details;
-  try { details = await importListing(link); }
+  try { details = await importListing(link, typeof input.address === 'string' ? input.address.trim().slice(0, 250) : ''); }
   catch (failure) { return error(failure.message, 422); }
   const listing = { ...details, url, commutes: await commutes(details.point) };
   await db.prepare('INSERT INTO house_listings (url, listing) VALUES (?, ?) ON CONFLICT(url) DO NOTHING').bind(url, JSON.stringify(listing)).run();
-  return json({ listing: JSON.parse((await find()).listing) }, 201);
+  return json({ listing: withKnownFacts(JSON.parse((await find()).listing)) }, 201);
 }
 
 const json = (body, status = 200) => Response.json(body, {
@@ -185,6 +273,7 @@ export async function onRequest({ request, env }) {
   if (!db) return json({ error: 'Chat House storage is unavailable.' }, 503);
   try {
     await db.prepare('CREATE TABLE IF NOT EXISTS house_listings (url TEXT PRIMARY KEY, listing TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)').run();
+    await db.prepare('CREATE TABLE IF NOT EXISTS house_order (id INTEGER PRIMARY KEY, urls TEXT NOT NULL)').run();
     return await chatHouse(request, db, json, (error, status = 400) => json({ error }, status));
   } catch (error) {
     console.error('Chat House API failed', error);
