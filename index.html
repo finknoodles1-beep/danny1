@@ -8,14 +8,56 @@
 <style>
 :root{color-scheme:dark;font-family:ui-monospace,monospace;background:#153e2e;color:#fff3cd}
 *{box-sizing:border-box}body{margin:0;min-height:100svh}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
-main{position:relative;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:clamp(2rem,8vh,6rem) 1rem max(2.2rem,8vh)}
-h1{margin:0;font-family:Georgia,serif;font-size:clamp(2.65rem,9vw,8rem);line-height:1;color:#fff4c7;letter-spacing:-.06em;text-align:center;text-shadow:0 3px #9b592f,0 6px #573424,3px 9px #243934;-webkit-text-stroke:1px #573424}
+main{position:relative;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:clamp(.8rem,4svh,3rem) 1rem max(2.2rem,8vh)}
+h1{margin:0;font-family:Georgia,serif;font-size:min(9.8vw,14svh,8rem);line-height:1;color:#fff4c7;letter-spacing:-.06em;text-align:center;text-shadow:0 3px #9b592f,0 6px #573424,3px 9px #243934;-webkit-text-stroke:1px #573424}
 nav{grid-row:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(.65rem,2vw,1.4rem);width:min(100%,49rem)}
 .tile{appearance:none;color:#fff1c6;background:#203a2b;border:2px solid #dcbb72;outline:2px solid #142b21;box-shadow:inset 0 -5px #13291e,0 6px #142b21;min-height:7.75rem;padding:1rem .3rem;display:grid;place-items:center;align-content:center;gap:.65rem;font:700 clamp(.8rem,2vw,1rem)/1.25 ui-monospace,monospace;text-decoration:none;text-align:center;cursor:pointer}
 .tile:hover,.tile:focus-visible{background:#36563c;transform:translateY(-3px);outline:3px solid #fff4c7}.tile svg{width:2.65rem;height:2.65rem;shape-rendering:crispEdges}
 dialog{width:min(90vw,32rem);background:#203a2b;color:#fff1c6;border:3px solid #dcbb72;box-shadow:0 8px #142b21;padding:1.5rem}dialog::backdrop{background:#122a21b8}dialog h2{margin:0 0 1rem}dialog p{line-height:1.6}dialog button{padding:.65rem 1rem;background:#fff1c6;color:#203a2b;border:0;font:inherit;cursor:pointer}
-@media(max-width:580px){nav{grid-template-columns:repeat(2,minmax(0,1fr));max-width:24rem}.tile{min-height:5.25rem;padding:.55rem;gap:.3rem}.tile svg{width:1.9rem;height:1.9rem}}
+@media(max-width:580px){main{padding-bottom:max(1.25rem,4svh)}nav{grid-template-columns:repeat(2,minmax(0,1fr));max-width:24rem}.tile{min-height:4.5rem;padding:.55rem;gap:.3rem}.tile svg{width:1.9rem;height:1.9rem}}
 @media(prefers-reduced-motion:reduce){.tile:hover,.tile:focus-visible{transform:none}}
+#house-dialog { position: fixed; inset: 0; width: min(93vw, 86rem); max-width: none; max-height: 94dvh; margin: auto; padding: 0; overflow: auto; border: 1px solid #3f5353; border-radius: 18px; background: #101e21; color: #f2efe4; color-scheme: dark; font: 1rem/1.5 system-ui, sans-serif; }
+#house-dialog::backdrop { background: #070e11de; }
+.house-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1rem, 3vw, 2rem); border-bottom: 1px solid #3f5353; }
+.house-header p { margin: 0; color: #b9c9bc; font-size: .875rem; }
+.house-header h2 { margin: 0; font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.1; }
+.house-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(19rem, 1fr); }
+.house-map-section { position: relative; min-height: 29rem; background: #263e3f; }
+#house-map { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: #283d3b; }
+#house-tiles { position: absolute; inset: 0; opacity: .76; filter: grayscale(1) invert(.92) sepia(.24) hue-rotate(112deg) saturate(.7) contrast(.76); }
+#house-tiles img { position: absolute; display: block; width: 256px; height: 256px; max-width: none; }
+.house-attribution { position: absolute; right: .5rem; bottom: .5rem; padding: .2rem .45rem; border-radius: 4px; background: #101e21; color: #e3eadd; font-size: .75rem; }
+#house-pins .house-pin { position: absolute; z-index: 1; transform: translate(-50%, -100%); min-width: 2.45rem; min-height: 2.35rem; padding: .3rem; border: 2px solid #f1eee1; border-radius: 55% 55% 55% 12%; background: #16353d; color: #fff; box-shadow: 0 3px 12px #101e21; }
+#house-pins .house-pin[aria-pressed="true"] { z-index: 2; background: #ffd064; color: #192020; }
+.house-sidebar { min-width: 0; padding: clamp(1rem, 2.5vw, 1.7rem); border-left: 1px solid #3f5353; max-height: 70dvh; overflow: auto; }
+#house-dialog button, #house-dialog input { font: inherit; }
+#house-dialog button { cursor: pointer; border: 1px solid #526664; border-radius: 7px; padding: .5rem .8rem; background: #1c3034; color: inherit; }
+#house-dialog button:disabled { cursor: wait; opacity: .65; }
+#house-dialog :focus-visible { outline: 2px solid #ffd064; outline-offset: 3px; }
+#house-form label { display: block; margin-bottom: .35rem; font-weight: 700; }
+#house-form > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+#house-form input { flex: 1 1 10rem; min-width: 0; padding: .55rem .7rem; background: #0c1719; color: inherit; border: 1px solid #526664; border-radius: 7px; }
+#house-form button { background: #ffd064; border-color: #ffd064; color: #192020; font-weight: 750; }
+#house-status { min-height: 1.5em; margin: .45rem 0 .8rem; color: #e2c992; font-size: .875rem; }
+#house-list { display: flex; gap: .45rem; flex-wrap: wrap; }
+#house-list button { font-size: .875rem; text-align: left; }
+#house-list [aria-pressed="true"] { border-color: #ffd064; color: #ffd064; }
+#house-details { margin-top: 1rem; }
+#house-details h3 { margin: 0; font-size: 1.35rem; line-height: 1.2; }
+#house-details h4 { margin: 1.1rem 0 .25rem; }
+#house-details p { margin: .4rem 0; }
+#house-details ul { margin: .4rem 0; padding-left: 1.2rem; }
+#house-details li + li { margin-top: .3rem; }
+#house-details a, .house-facts { color: #ffd064; }
+.house-note { color: #b9c9bc; font-size: .875rem; }
+.house-routes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-top: .5rem; }
+.house-routes a { display: grid; padding: .45rem .5rem; border: 1px solid #3f5353; border-radius: 7px; text-decoration: none; overflow-wrap: anywhere; font-size: .875rem; }
+.house-routes strong { color: #f2efe4; }
+@media (max-width: 760px) {
+  .house-layout { grid-template-columns: 1fr; }
+  .house-map-section { min-height: 15rem; height: 32dvh; }
+  .house-sidebar { max-height: none; border-left: 0; }
+}
 </style>
 </head>
 <body>
@@ -24,16 +66,37 @@ dialog{width:min(90vw,32rem);background:#203a2b;color:#fff1c6;border:3px solid #
 <h1>danny1.com</h1>
 <nav aria-label="Projects">
 <a class="tile" href="https://baygrub.club/"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#f4be66" d="M2 6h12v2H2zm1 6h10v2H3zM4 3h8v1h2v2H2V4h2z"/><path fill="#76ba61" d="M1 8h14v2H1z"/><path fill="#9e4a30" d="M2 10h12v2H2z"/><path fill="#fff0b9" d="M5 4h1v1H5zm5 0h1v1h-1z"/></svg>BayGrub</a>
-<button class="tile" data-project="house"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#f2bf6c" d="M3 7h10v8H3z"/><path fill="#e57c67" d="M7 1h2v1h2v2h2v2h2v2H1V6h2V4h2V2h2z"/><path fill="#294b46" d="M6 10h4v5H6zm-2-1h1v2H4zm7 0h1v2h-1z"/></svg>Chat House</button>
+<button class="tile" id="house-open"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#f2bf6c" d="M3 7h10v8H3z"/><path fill="#e57c67" d="M7 1h2v1h2v2h2v2h2v2H1V6h2V4h2V2h2z"/><path fill="#294b46" d="M6 10h4v5H6zm-2-1h1v2H4zm7 0h1v2h-1z"/></svg>Chat House</button>
 <button class="tile" data-project="krillion"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#72c8bf" d="M3 2h10v1h2v8h-3v2H9v2H7v-4H1V3h2z"/><path fill="#234847" d="M4 6h2v2H4zm3 0h2v2H7zm3 0h2v2h-2z"/></svg>ChatKrillion</button>
 <a class="tile" href="./rugs.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#f6d597" d="M1 4h14v8H1zM0 4h1v1H0zm0 3h1v1H0zm0 4h1v1H0zm15-7h1v1h-1zm0 3h1v1h-1zm0 4h1v1h-1z"/><path fill="#b85d54" d="M2 5h12v6H2z"/><path fill="#f6d597" d="M7 6h2v1h2v2H9v1H7V9H5V7h2z"/></svg>Rug Shop</a>
 <a class="tile" href="./music.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#e6a5cc" d="M6 2h8v9h-2V5H8v8H6v1H2v-4h4zm3 8h3v3H9z"/></svg>Music</a>
 </nav>
 </main>
+<dialog id="house-dialog" aria-labelledby="house-title">
+      <header class="house-header">
+        <div><p>San Jose / Santa Clara</p><h2 id="house-title">Chat House</h2></div>
+        <form method="dialog"><button type="submit">Back to Danny1</button></form>
+      </header>
+      <div class="house-layout">
+        <section class="house-map-section" aria-label="Listing map">
+          <div id="house-map"><div id="house-tiles" aria-hidden="true"></div><div id="house-pins"></div></div>
+          <a class="house-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+        </section>
+        <section class="house-sidebar" aria-label="Saved listings">
+          <form id="house-form">
+            <label for="house-url">Listing link</label>
+            <div><input id="house-url" type="url" placeholder="Paste a property URL" required><button>Add listing</button></div>
+            <p id="house-status" role="status"></p>
+          </form>
+          <div id="house-list"></div>
+          <article id="house-details"></article>
+        </section>
+      </div>
+    </dialog>
 <dialog id="project"><h2 id="project-title"></h2><p>Project link coming soon.</p><form method="dialog"><button>Close</button></form></dialog>
 <script>
 const dialog = document.querySelector('#project');
-const projectNames = {house:'Chat House',krillion:'ChatKrillion'};
+const projectNames = {krillion:'ChatKrillion'};
 document.querySelectorAll('[data-project]').forEach(button => {
   button.addEventListener('click', () => {
     document.querySelector('#project-title').textContent = projectNames[button.dataset.project];
@@ -46,7 +109,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let width;
 const height = 240;
 function resize() {
-  width = Math.max(140, Math.round(height * innerWidth / innerHeight));
+  width = Math.max(96, Math.round(height * innerWidth / innerHeight));
   canvas.width = width;
   canvas.height = height;
 }
@@ -79,25 +142,84 @@ function tree(x,y,s) {
     rect('#55875b',x-s,top+4*s,3*s,s);
   }
 }
+
+function drawSun(x,y) {
+  const glow = ctx.createRadialGradient(x,y,3,x,y,34);
+  glow.addColorStop(0,'#fff2b0b0');
+  glow.addColorStop(1,'#ffd38500');
+  rect(glow,x-34,y-34,68,68);
+  for(let row=-14;row<=14;row++){
+    const radius=Math.floor(Math.sqrt(218-row*row));
+    const color=row<0?'#fff3ba':row<9?'#ffe190':'#ffc984';
+    rect(color,x-radius,y+row,2*radius+1,1);
+  }
+}
+function drawBirds(time) {
+  for(let i=0;i<4;i++){
+    const x=(time*.012+i*(width+40)/4)%(width+40)-20;
+    const y=53+i%3*9+Math.sin(time*.0018+i)*3;
+    const wing=Math.round(Math.sin(time*.014+i)*3);
+    polygon('#284d56',[[x-5,y+wing],[x,y],[x+5,y+wing],[x,y+2]]);
+  }
+}
+function drawDucks(time) {
+  for(let i=0;i<3;i++){
+    const y=139+i*7+Math.round(Math.sin(time*.001+i));
+    const [left,right]=banksAt(y);
+    const phase=(Math.sin(time*.00055-i*.35)+1)/2;
+    const x=left+5+Math.max(0,right-left-12)*(.18+phase*.64);
+    const direction=Math.cos(time*.00055-i*.35)>=0?1:-1;
+    rect('#a4d2b5',x-5*direction,y+2,6,1);
+    rect(i?'#9d7945':'#5a483b',x-3,y-1,7,2);
+    rect(i?'#c19c5f':'#236f58',x+2*direction,y-3,2,3);
+    rect('#ffcd6f',x+4*direction,y-2,1,1);
+  }
+}
+function drawDeer(time) {
+  const phase=time*.00047;
+  const x=width*(.23+Math.sin(phase)*.075);
+  const y=hill(x)+10;
+  const gait=Math.round(Math.sin(time*.012)*2);
+  ctx.save();
+  ctx.translate(Math.round(x),Math.round(y));
+  ctx.scale(Math.cos(phase)>=0?1:-1,1);
+  rect('#365e37',-7,1,15,1);
+  rect('#8c5438',-5,-7,10,4);
+  rect('#cc9060',-4,-8,8,3);
+  rect('#b77a4d',3,-10,3,6);
+  rect('#cf9461',5,-12,4,3);
+  rect('#dba879',5,-14,1,2);
+  rect('#3c3329',8,-11,1,1);
+  rect('#f7cd9e',-6,-7,2,2);
+  polygon('#754a33',[[-4,-4],[-2,-4],[-3+gait,1],[-4+gait,1]]);
+  polygon('#754a33',[[2,-4],[4,-4],[4-gait,1],[3-gait,1]]);
+  ctx.restore();
+}
 function paint(time) {
   const sky=ctx.createLinearGradient(0,0,0,129);
-  sky.addColorStop(0,'#477f9c');sky.addColorStop(1,'#d7e6ad');
+  sky.addColorStop(0,'#326f9c');
+  sky.addColorStop(.52,'#76b7be');
+  sky.addColorStop(1,'#ffd492');
   rect(sky,0,0,width,height);
-  const sun=width*.79;
-  for(let y=-14;y<=14;y++){const r=Math.round(Math.sqrt(210-y*y));rect('#f9dda0',sun-r,48+y,2*r+1,1);}
+  drawSun(width*.79,66);
   for(let i=0;i<6;i++){
     const scale=i%2+1;
     const x=(i*(width+120)/6+time*(i%2?.002:.0014))%(width+120)-100;
-    cloud(x,25+noise(i+7)*65,scale);
+    cloud(x,29+noise(i+7)*52,scale);
   }
+  drawBirds(time);
   for(let layer=0;layer<3;layer++){
     const points=Array.from({length:27},(_,i)=>[i*width/26,88+layer*12+noise(i+layer*27)*17+Math.sin(i*.65+layer)*12]);
-    polygon(['#7caa98','#638e79','#487460'][layer],[...points,[width,height],[0,height]]);
+    polygon(['#85aeb0','#5f978b','#397d6b'][layer],[...points,[width,height],[0,height]]);
   }
   for(let y=111;y<height;y++){
     const [left,right]=banksAt(y);
     rect('#a7bd77',left-3,y,right-left+6,1);
-    rect(y%13<3?'#6caaa5':'#579b9c',left,y,right-left,1);
+    rect(y%13<3?'#59aea8':'#368f96',left,y,right-left,1);
+    const reflection = Math.max(1,(y-110)*.10);
+    const center = left+(right-left)*.54;
+    const glint = Math.min(reflection,right-center);
+    if(glint>=1) rect(y%5===0?'#c9d59c':'#76bcb0',center-glint/2,y,glint,1);
   }
   for(let i=0;i<80;i++){
     const y=113+(noise(i+200)*121+time*.014)%121;
@@ -105,6 +227,7 @@ function paint(time) {
     const x=l+(r-l)*noise(i+350);
     rect(i%3?'#8ac8ba':'#c0e4c8',x,y,Math.min(2+y/33,r-x),1);
   }
+  drawDucks(time);
   for(let i=0;i<65;i++){
     const x=noise(i+600)*width;
     const y=113+noise(i+690)*46;
@@ -113,10 +236,10 @@ function paint(time) {
   }
   for(let x=0;x<width;x++){
     const y=Math.round(hill(x));
-    rect('#a1bd5b',x,y,1,2);
-    rect('#729c48',x,y+2,1,10);
-    rect('#527e40',x,y+12,1,12);
-    rect('#365e37',x,y+24,1,height-y-24);
+    rect('#c1d468',x,y,1,2);
+    rect('#82a94d',x,y+2,1,10);
+    rect('#4d8749',x,y+12,1,12);
+    rect('#285e42',x,y+24,1,height-y-24);
   }
   for(let i=0;i<390;i++){
     const x=noise(i+990)*width;
@@ -128,6 +251,7 @@ function paint(time) {
       rect(i%2?'#f7d48a':'#f1b0a1',x+sway-1,y-4,3,2);
     }
   }
+  drawDeer(time);
 }
 let animation;
 function frame(time){paint(time);animation=requestAnimationFrame(frame);}
@@ -135,6 +259,187 @@ function render(){cancelAnimationFrame(animation);resize();if(reducedMotion.matc
 addEventListener('resize',render);
 reducedMotion.addEventListener('change',render);
 render();
+</script>
+<script type="module">
+const dialog = document.querySelector('#house-dialog');
+const opener = document.querySelector('#house-open');
+const form = document.querySelector('#house-form');
+const input = document.querySelector('#house-url');
+const status = document.querySelector('#house-status');
+const list = document.querySelector('#house-list');
+const details = document.querySelector('#house-details');
+const map = document.querySelector('#house-map');
+const tiles = document.querySelector('#house-tiles');
+const pins = document.querySelector('#house-pins');
+const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+let listings = [];
+let active = null;
+let loading = false;
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function link(text, href) {
+  const anchor = element('a', text);
+  anchor.href = href;
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+  return anchor;
+}
+
+function pixel([longitude, latitude], zoom) {
+  const scale = 256 * 2 ** zoom;
+  const sine = Math.sin(latitude * Math.PI / 180);
+  return [(longitude + 180) * scale / 360, (0.5 - Math.log((1 + sine) / (1 - sine)) / (4 * Math.PI)) * scale];
+}
+
+function mapView() {
+  const { clientWidth: width, clientHeight: height } = map;
+  if (!width || !height) return;
+  const points = [[-121.98, 37.39], [-121.82, 37.28], ...listings.map(item => item.point)];
+  let zoom = 12;
+  let bounds;
+  for (; zoom >= 0; zoom--) {
+    const coordinates = points.map(point => pixel(point, zoom));
+    const xs = coordinates.map(([x]) => x);
+    const ys = coordinates.map(([, y]) => y);
+    bounds = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    if (bounds[2] - bounds[0] < width - 75 && bounds[3] - bounds[1] < height - 75) break;
+  }
+  const left = Math.round((bounds[0] + bounds[2] - width) / 2);
+  const top = Math.round((bounds[1] + bounds[3] - height) / 2);
+  const layer = [zoom, left, top, width, height].join(',');
+  if (tiles.dataset.layer !== layer) {
+    tiles.dataset.layer = layer;
+    const fragment = document.createDocumentFragment();
+    for (let x = Math.floor(left / 256); x <= Math.floor((left + width) / 256); x++) {
+      for (let y = Math.floor(top / 256); y <= Math.floor((top + height) / 256); y++) {
+        const tile = element('img');
+        tile.alt = '';
+        tile.style.left = (x * 256 - left) + 'px';
+        tile.style.top = (y * 256 - top) + 'px';
+        tile.src = 'https://tile.openstreetmap.org/' + zoom + '/' + x + '/' + y + '.png';
+        fragment.append(tile);
+      }
+    }
+    tiles.replaceChildren(fragment);
+  }
+  pins.replaceChildren(...listings.map((item, index) => {
+    const [x, y] = pixel(item.point, zoom);
+    const marker = element('button', String(index + 1), 'house-pin');
+    marker.type = 'button';
+    marker.setAttribute('aria-label', item.address);
+    marker.setAttribute('aria-pressed', String(item.url === active));
+    marker.style.left = (x - left) + 'px';
+    marker.style.top = (y - top) + 'px';
+    marker.onclick = () => select(item.url, true);
+    return marker;
+  }));
+}
+
+function render() {
+  list.replaceChildren(...listings.map((item, index) => {
+    const button = element('button', (index + 1) + '  ' + item.address.split(',')[0]);
+    button.setAttribute('aria-pressed', String(item.url === active));
+    button.onclick = () => select(item.url, true);
+    return button;
+  }));
+  mapView();
+  const item = listings.find(entry => entry.url === active);
+  details.replaceChildren();
+  if (!item) {
+    details.append(element('p', 'Paste a listing to pin it on the map.'));
+    return;
+  }
+  const facts = [
+    item.rent && dollars.format(item.rent) + '/mo',
+    item.beds && item.beds + ' beds',
+    item.baths && item.baths + ' baths',
+    item.area && item.area.toLocaleString('en-US') + ' sq ft'
+  ].filter(Boolean);
+  details.append(element('h3', item.address));
+  if (facts.length) details.append(element('p', facts.join(' · '), 'house-facts'));
+  if (item.summary) details.append(element('p', item.summary));
+  if (item.sourceNote) details.append(element('p', item.sourceNote, 'house-note'));
+  details.append(element('h4', 'Things to consider'));
+  const notes = element('ul');
+  notes.append(...item.considerations.map(note => element('li', note)));
+  details.append(notes, element('h4', 'Commutes'), element('p', 'Estimated drive times without live traffic.', 'house-note'));
+  const routes = element('div', '', 'house-routes');
+  for (const route of item.commutes) {
+    const url = new URL('https://www.google.com/maps/dir/');
+    url.search = new URLSearchParams({ api: '1', origin: item.address, destination: route.address, travelmode: 'driving' });
+    const routeLink = link(route.name, url.href);
+    routeLink.append(element('strong', route.minutes === null ? 'Directions' : route.minutes + ' min'));
+    routes.append(routeLink);
+  }
+  details.append(routes, element('h4', 'Contact'), element('p', item.contact), link('Open original listing', item.url));
+}
+
+function select(url, focus) {
+  active = url;
+  render();
+  if (focus) {
+    const heading = details.querySelector('h3');
+    heading.tabIndex = -1;
+    heading.focus();
+  }
+}
+
+async function request(options) {
+  const response = await fetch('/api/houses', options);
+  if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('The Chat House API is unavailable.');
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error);
+  return data;
+}
+
+opener.onclick = async () => {
+  dialog.showModal();
+  mapView();
+  loading = true;
+  form.querySelector('button').disabled = true;
+  status.textContent = 'Loading saved listings…';
+  try {
+    const data = await request();
+    listings = data.listings;
+    if (!listings.some(item => item.url === active)) active = listings[0]?.url ?? null;
+    render();
+    status.textContent = '';
+  } catch (error) {
+    status.textContent = error.message || 'Could not load saved listings.';
+  } finally {
+    loading = false;
+    form.querySelector('button').disabled = false;
+  }
+};
+
+form.onsubmit = async event => {
+  event.preventDefault();
+  if (loading) return;
+  const button = form.querySelector('button');
+  button.disabled = true;
+  status.textContent = 'Importing the listing and checking commutes…';
+  try {
+    const { listing } = await request({
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: input.value })
+    });
+    if (!listings.some(item => item.url === listing.url)) listings.unshift(listing);
+    select(listing.url);
+    input.value = '';
+    status.textContent = 'Listing saved.';
+  } catch (error) {
+    status.textContent = error.message || 'Could not add this listing.';
+  } finally {
+    button.disabled = false;
+  }
+};
+
+new ResizeObserver(mapView).observe(map);
 </script>
 </body>
 </html>
